@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一周减脂食谱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2e7d32;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .weekdays {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .day-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #4caf50;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .day-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .day-btn.active {
+            background: #4caf50;
+            color: white;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .recipe-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .recipe-card h2 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #c8e6c9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .refresh-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background: #ff9800;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #f57c00;
+            transform: rotate(180deg);
+        }
+
+        .meal {
+            margin-bottom: 25px;
+        }
+
+        .meal-title {
+            font-size: 1.2rem;
+            color: #43a047;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meal-title::before {
+            content: '🍽️';
+        }
+
+        .meal-items {
+            color: #555;
+            line-height: 1.8;
+            padding-left: 10px;
+        }
+
+        .calories {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .tips {
+            background: #f1f8e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .tips h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .tips ul {
+            color: #555;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .total-calories {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .total-calories .number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .calorie-status {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 身体数据区域 */
+        .body-data {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .body-data h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .body-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group label {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 80px;
+            padding: 8px 12px;
+            border: 2px solid #c8e6c9;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4caf50;
+        }
+
+        .calc-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            background: #4caf50;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calc-btn:hover {
+            background: #43a047;
+        }
+
+        .bmi-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f1f8e9;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .bmi-result.show {
+            display: block;
+        }
+
+        .bmi-result .bmi-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .bmi-result .bmi-status {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .bmi-result .recommend-cal {
+            color: #ff9800;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        /* 功能按钮 */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn.export {
+            background: #2196f3;
+            color: white;
+        }
+
+        .action-btn.export:hover {
+            background: #1976d2;
+        }
+
+        .action-btn.shopping {
+            background: #ff9800;
+            color: white;
+        }
+
+        .action-btn.shopping:hover {
+            background: #f57c00;
+        }
+
+        /* 购物清单弹窗 */
+        .shopping-list {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .shopping-list.show {
+            display: block;
+        }
+
+        .shopping-list h3 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .shopping-category {
+            margin-bottom: 20px;
+        }
+
+        .shopping-category h4 {
+            color: #43a047;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #c8e6c9;
+        }
+
+        .shopping-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .shopping-item {
+            background: #f5f5f5;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .shopping-item.checked {
+            background: #c8e6c9;
+            color: #2e7d32;
+            text-decoration: line-through;
+        }
+
+        .water-tip {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            color: #1565c0;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-section h3 {
+            color: #43a047;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 10px 16px;
+            border: 2px solid #c8e6c9;
+            border-radius: 20px;
+            background: white;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .option-btn.selected {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .confirm-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background: #4caf50;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-btn:hover {
+            background: #43a047;
+        }
+
+        .cancel-btn {
+            padding: 12px 30px;
+            border: 2px solid #c8e6c9;
+            border-radius: 25px;
+            background: white;
+            color: #555;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .reason-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #c8e6c9;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .reason-box:focus {
+            outline: none;
+            border-color: #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥗 一周减脂食谱</h1>
+
+        <!-- 身体数据 -->
+        <div class="body-data">
+            <h3>📊 身体数据（用于计算推荐热量）</h3>
+            <div class="body-inputs">
+                <div class="input-group">
+                    <label>身高</label>
+                    <input type="number" id="height" placeholder="170" value="170">
+                    <label>cm</label>
+                </div>
+                <div class="input-group">
+                    <label>体重</label>
+                    <input type="number" id="weight" placeholder="65" value="65">
+                    <label>kg</label>
+                </div>
+                <div class="input-group">
+                    <label>年龄</label>
+                    <input type="number" id="age" placeholder="25" value="25">
+                    <label>岁</label>
+                </div>
+                <div class="input-group">
+                    <label>性别</label>
+                    <select id="gender" style="padding: 8px 12px; border: 2px solid #c8e6c9; border-radius: 10px; font-size: 14px;">
+                        <option value="male">男</option>
+                        <option value="female">女</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>活动量</label>
+                    <select id="activity" style="padding: 8px 12px; border: 2px solid #c8e6c9; border-radius: 10px; font-size: 14px;">
+                        <option value="1.2">久坐</option>
+                        <option value="1.375">轻度</option>
+                        <option value="1.55" selected>中等</option>
+                        <option value="1.725">活跃</option>
+                    </select>
+                </div>
+                <button class="calc-btn" onclick="calculateBMI()">计算</button>
+            </div>
+            <div class="bmi-result" id="bmiResult">
+                <div class="bmi-value">BMI: 22.5</div>
+                <div class="bmi-status">体质正常</div>
+                <div class="recommend-cal">推荐每日热量: 1950 大卡</div>
+            </div>
+        </div>
+
+        <!-- 功能按钮 -->
+        <div class="action-buttons">
+            <button class="action-btn export" id="exportImgBtn">📷 导出图片</button>
+            <button class="action-btn export" id="exportPdfBtn">📄 导出PDF</button>
+            <button class="action-btn shopping" id="shoppingBtn">🛒 生成购物清单</button>
+        </div>
+
+        <!-- 购物清单 -->
+        <div class="shopping-list" id="shoppingList">
+            <h3>🛒 一周购物清单</h3>
+            <div id="shoppingContent"></div>
+        </div>
+
+        <div class="weekdays">
+            <button class="day-btn active" onclick="showDay('monday')">周一</button>
+            <button class="day-btn" onclick="showDay('tuesday')">周二</button>
+            <button class="day-btn" onclick="showDay('wednesday')">周三</button>
+            <button class="day-btn" onclick="showDay('thursday')">周四</button>
+            <button class="day-btn" onclick="showDay('friday')">周五</button>
+            <button class="day-btn" onclick="showDay('saturday')">周六</button>
+            <button class="day-btn" onclick="showDay('sunday')">周日</button>
+        </div>
+
+        <!-- 周一 -->
+        <div class="recipe-card active" id="monday">
+            <h2>
+                <span>周一 低碳水日</span>
+                <button class="refresh-btn" onclick="openRefreshModal('monday')">🔄 换一换</button>
+            </h2>
+            <div class="total-calories" id="total-monday">
+                <span>今日总热量:</span>
+                <span class="number">1180</span>
+                <span class="calorie-status">大卡</span>
+            </div>
+            <div class="meal">
+                <div class="meal-title">早餐 <span class="calories">约350大卡</span></div>
+                <div class="meal-items">
+                    2个水煮蛋 + 1片全麦面包 + 1杯无糖豆浆 + 半个西柚
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">午餐 <span class="calories">约450大卡</span></div>
+                <div class="meal-items">
+                    150g烤鸡胸肉 + 1碗糙米饭 + 清炒西兰花 + 番茄蛋花汤
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">晚餐 <span class="calories">约380大卡</span></div>
+                <div class="meal-items">
+                    200g清蒸鱼 + 凉拌黄瓜 + 1小碗藜麦粥
+                </div>
+            </div>
+            <div class="tips">
+                <h3>💡 今日小贴士</h3>
+                <ul>
+                    <li>全天饮水量建议2000ml以上</li>
+                    <li>避免任何含糖饮料</li>
+                    <li>晚餐尽量在19:00前完成</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 周二 -->
+        <div class="recipe-card" id="tuesday">
+            <h2>
+                <span>周二 高蛋白日</span>
+                <button class="refresh-btn" onclick="openRefreshModal('tuesday')">🔄 换一换</button>
+            </h2>
+            <div class="total-calories" id="total-tuesday">
+                <span>今日总热量:</span>
+                <span class="number">1210</span>
+                <span class="calorie-status">大卡</span>
+            </div>
+            <div class="meal">
+                <div class="meal-title">早餐 <span class="calories">约380大卡</span></div>
+                <div class="meal-items">
+                    3个蛋白 + 1杯燕麦粥 + 10颗蓝莓 + 1杯黑咖啡
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">午餐 <span class="calories">约480大卡</span></div>
+                <div class="meal-items">
+                    200g煎牛排 + 烤蔬菜（胡萝卜、西兰花、彩椒）+ 1个紫薯
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">晚餐 <span class="calories">约350大卡</span></div>
+                <div class="meal-items">
+                    虾仁冬瓜汤 + 凉拌鸡胸肉 + 半碗荞麦面
+                </div>
+            </div>
+            <div class="tips">
+                <h3>💡 今日小贴士</h3>
+                <ul>
+                    <li>今天重点补充蛋白质，适合运动日</li>
+                    <li>运动前1小时可吃根香蕉</li>
+                    <li>运动后30分钟内补充蛋白质</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 周三 -->
+        <div class="recipe-card" id="wednesday">
+            <h2>
+                <span>周三 素食日</span>
+                <button class="refresh-btn" onclick="openRefreshModal('wednesday')">🔄 换一换</button>
+            </h2>
+            <div class="total-calories" id="total-wednesday">
+                <span>今日总热量:</span>
+                <span class="number">1080</span>
+                <span class="calorie-status">大卡</span>
+            </div>
+            <div class="meal">
+                <div class="meal-title">早餐 <span class="calories">约320大卡</span></div>
+                <div class="meal-items">
+                    1杯希腊酸奶 + 1把坚果 + 1根香蕉 + 2片全麦吐司
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">午餐 <span class="calories">约420大卡</span></div>
+                <div class="meal-items">
+                    素沙拉（生菜、黄瓜、番茄、鹰嘴豆）+ 1个红薯 + 橄榄油拌面
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">晚餐 <span class="calories">约340大卡</span></div>
+                <div class="meal-items">
+                    豆腐蔬菜汤 + 香菇炒青菜 + 半碗糙米饭
+                </div>
+            </div>
+            <div class="tips">
+                <h3>💡 今日小贴士</h3>
+                <ul>
+                    <li>周三设为素食日，帮助肠道休息</li>
+                    <li>注意补充植物蛋白</li>
+                    <li>可适当补充维生素B12</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 周四 -->
+        <div class="recipe-card" id="thursday">
+            <h2>
+                <span>周四 轻断食日</span>
+                <button class="refresh-btn" onclick="openRefreshModal('thursday')">🔄 换一换</button>
+            </h2>
+            <div class="total-calories" id="total-thursday">
+                <span>今日总热量:</span>
+                <span class="number">780</span>
+                <span class="calorie-status">大卡</span>
+            </div>
+            <div class="meal">
+                <div class="meal-title">早餐 <span class="calories">约200大卡</span></div>
+                <div class="meal-items">
+                    1杯温水 + 1个苹果 + 10颗杏仁
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">午餐 <span class="calories">约300大卡</span></div>
+                <div class="meal-items">
+                    蔬菜沙拉（不限量）+ 1个水煮蛋 + 清淡蘑菇汤
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">晚餐 <span class="calories">约280大卡</span></div>
+                <div class="meal-items">
+                    酸奶水果碗（无糖酸奶 + 蓝莓 + 草莓）
+                </div>
+            </div>
+            <div class="tips">
+                <h3>💡 今日小贴士</h3>
+                <ul>
+                    <li>今天是轻断食日，热量控制在800大卡以内</li>
+                    <li>多喝水，帮助代谢</li>
+                    <li>避免剧烈运动，多休息</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 周五 -->
+        <div class="recipe-card" id="friday">
+            <h2>
+                <span>周五 碳水循环日</span>
+                <button class="refresh-btn" onclick="openRefreshModal('friday')">🔄 换一换</button>
+            </h2>
+            <div class="total-calories" id="total-friday">
+                <span>今日总热量:</span>
+                <span class="number">1350</span>
+                <span class="calorie-status">大卡</span>
+            </div>
+            <div class="meal">
+                <div class="meal-title">早餐 <span class="calories">约400大卡</span></div>
+                <div class="meal-items">
+                    2个煎蛋 + 培根2片 + 全麦面包2片 + 1杯橙汁
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">午餐 <span class="calories">约550大卡</span></div>
+                <div class="meal-items">
+                    意大利面（番茄肉酱）+ 蒜蓉面包 + 蔬菜沙拉
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">晚餐 <span class="calories">约400大卡</span></div>
+                <div class="meal-items">
+                    香煎三文鱼 + 烤土豆 + 炒芦笋 + 红酒（适量）
+                </div>
+            </div>
+            <div class="tips">
+                <h3>💡 今日小贴士</h3>
+                <ul>
+                    <li>周五可以摄入适量碳水，为周末做准备</li>
+                    <li>选择复杂碳水化合物</li>
+                    <li>可安排一次力量训练</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 周六 -->
+        <div class="recipe-card" id="saturday">
+            <h2>
+                <span>周六 欺骗日</span>
+                <button class="refresh-btn" onclick="openRefreshModal('saturday')">🔄 换一换</button>
+            </h2>
+            <div class="total-calories" id="total-saturday">
+                <span>今日总热量:</span>
+                <span class="number">1550</span>
+                <span class="calorie-status">大卡</span>
+            </div>
+            <div class="meal">
+                <div class="meal-title">早餐 <span class="calories">约450大卡</span></div>
+                <div class="meal-items">
+                    煎蛋培根三明治 + 薯条（少量）+ 奶茶（无糖）
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">午餐 <span class="calories">约600大卡</span></div>
+                <div class="meal-items">
+                    披萨2片 + 鸡肉凯撒沙拉 + 烤鸡翅（3只）
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">晚餐 <span class="calories">约500大卡</span></div>
+                <div class="meal-items">
+                    火锅（选择清汤锅，多吃蔬菜和瘦肉）+ 米饭1碗
+                </div>
+            </div>
+            <div class="tips">
+                <h3>💡 今日小贴士</h3>
+                <ul>
+                    <li>周六是欺骗日，可以适当放松</li>
+                    <li>但仍要控制量，不要暴饮暴食</li>
+                    <li>选择相对健康的欺骗餐选项</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 周日 -->
+        <div class="recipe-card" id="sunday">
+            <h2>
+                <span>周日 清肠日</span>
+                <button class="refresh-btn" onclick="openRefreshModal('sunday')">🔄 换一换</button>
+            </h2>
+            <div class="total-calories" id="total-sunday">
+                <span>今日总热量:</span>
+                <span class="number">980</span>
+                <span class="calorie-status">大卡</span>
+            </div>
+            <div class="meal">
+                <div class="meal-title">早餐 <span class="calories">约280大卡</span></div>
+                <div class="meal-items">
+                    1杯蜂蜜柠檬水 + 水果沙拉（苹果、香蕉、猕猴桃）
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">午餐 <span class="calories">约380大卡</span></div>
+                <div class="meal-items">
+                    地中海沙拉 + 烤鸡胸肉 + 全麦薄饼
+                </div>
+            </div>
+            <div class="meal">
+                <div class="meal-title">晚餐 <span class="calories">约320大卡</span></div>
+                <div class="meal-items">
+                    蔬菜汤 + 蒸南瓜 + 凉拌木耳
+                </div>
+            </div>
+            <div class="tips">
+                <h3>💡 今日小贴士</h3>
+                <ul>
+                    <li>周日清肠，为新的一周做准备</li>
+                    <li>多喝温水或淡茶</li>
+                    <li>早点休息，调节作息</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="water-tip">
+            💧 每天建议饮水量：2000-2500ml | 晚上21:00后尽量少喝水
+        </div>
+    </div>
+
+    <!-- 刷新弹窗 -->
+    <div class="modal" id="refreshModal">
+        <div class="modal-content">
+            <h2>🔄 告诉我你哪里不满意</h2>
+
+            <div class="modal-section">
+                <h3>1. 不喜欢的食物类型（可多选）</h3>
+                <div class="option-group">
+                    <button class="option-btn" onclick="toggleOption(this, 'dislike')">🥚 蛋类</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'dislike')">🥩 肉类</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'dislike')">🐟 海鲜</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'dislike')">🥬 绿叶菜</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'dislike')">🍠 根茎类</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'dislike')">🫘 豆制品</button>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h3>2. 你想要什么口味？（可多选）</h3>
+                <div class="option-group">
+                    <button class="option-btn" onclick="toggleOption(this, 'taste')">清淡</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'taste')">重口味</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'taste')">酸甜</button>
+                    <button class="option-btn" onclick="toggleOption(this, 'taste')">辛辣</button>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h3>3. 热量偏好</h3>
+                <div class="option-group">
+                    <button class="option-btn" onclick="selectSingle(this, 'calorie')">低热量</button>
+                    <button class="option-btn" onclick="selectSingle(this, 'calorie')">中等热量</button>
+                    <button class="option-btn" onclick="selectSingle(this, 'calorie')">饱腹优先</button>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h3>4. 其他要求（选填）</h3>
+                <textarea class="reason-box" id="otherReason" placeholder="比如：不想吃西餐、想要中餐、更换某一顿等..."></textarea>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeModal()">取消</button>
+                <button class="confirm-btn" onclick="confirmRefresh()">换一换</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDay = '';
+        let selectedDislikes = [];
+        let selectedTastes = [];
+        let selectedCalorie = '';
+
+        // 菜谱数据库
+        const recipeDatabase = {
+            breakfast: [
+                { name: '2个水煮蛋 + 1片全麦面包 + 1杯无糖豆浆 + 半个西柚', calories: 350, tags: ['清淡', '蛋类', '低热量'] },
+                { name: '3个蛋白 + 1杯燕麦粥 + 10颗蓝莓 + 1杯黑咖啡', calories: 380, tags: ['清淡', '蛋类', '高蛋白'] },
+                { name: '1杯希腊酸奶 + 1把坚果 + 1根香蕉 + 2片全麦吐司', calories: 320, tags: ['饱腹', '豆制品'] },
+                { name: '2个煎蛋 + 培根2片 + 全麦面包2片 + 1杯橙汁', calories: 400, tags: ['重口味', '蛋类', '肉类'] },
+                { name: '1杯温水 + 1个苹果 + 10颗杏仁', calories: 200, tags: ['清淡', '低热量'] },
+                { name: '煎蛋培根三明治 + 奶茶（无糖）', calories: 350, tags: ['重口味', '蛋类', '肉类'] },
+                { name: '1杯蜂蜜柠檬水 + 水果沙拉', calories: 280, tags: ['酸甜', '低热量'] },
+                { name: '肉松面包 + 无糖豆浆 + 1个苹果', calories: 340, tags: ['中式', '蛋类'] },
+                { name: '鸡蛋三明治 + 黑咖啡', calories: 300, tags: ['清淡', '蛋类'] },
+                { name: '小米粥 + 咸鸭蛋 + 黄瓜', calories: 320, tags: ['中式', '清淡'] }
+            ],
+            lunch: [
+                { name: '150g烤鸡胸肉 + 1碗糙米饭 + 清炒西兰花 + 番茄蛋花汤', calories: 450, tags: ['清淡', '肉类', '低热量'] },
+                { name: '200g煎牛排 + 烤蔬菜 + 1个紫薯', calories: 480, tags: ['重口味', '肉类', '高蛋白'] },
+                { name: '素沙拉 + 1个红薯 + 橄榄油拌面', calories: 420, tags: ['清淡', '素食', '饱腹'] },
+                { name: '蔬菜沙拉 + 1个水煮蛋 + 清淡蘑菇汤', calories: 300, tags: ['清淡', '低热量'] },
+                { name: '意大利面（番茄肉酱）+ 蒜蓉面包 + 蔬菜沙拉', calories: 550, tags: ['重口味', '西餐', '饱腹'] },
+                { name: '披萨2片 + 鸡肉凯撒沙拉', calories: 500, tags: ['西餐', '重口味'] },
+                { name: '地中海沙拉 + 烤鸡胸肉 + 全麦薄饼', calories: 380, tags: ['清淡', '肉类'] },
+                { name: '红烧鸡块饭 + 青菜 + 紫菜汤', calories: 520, tags: ['中式', '重口味', '肉类'] },
+                { name: '清蒸鱼 + 米饭 + 炒青菜 + 冬瓜汤', calories: 420, tags: ['清淡', '海鲜', '低热量'] },
+                { name: '牛肉拉面（少油）+ 黄瓜丝', calories: 480, tags: ['中式', '重口味', '肉类'] }
+            ],
+            dinner: [
+                { name: '200g清蒸鱼 + 凉拌黄瓜 + 1小碗藜麦粥', calories: 380, tags: ['清淡', '海鲜', '低热量'] },
+                { name: '虾仁冬瓜汤 + 凉拌鸡胸肉 + 半碗荞麦面', calories: 350, tags: ['清淡', '海鲜', '肉类'] },
+                { name: '豆腐蔬菜汤 + 香菇炒青菜 + 半碗糙米饭', calories: 340, tags: ['清淡', '素食', '豆制品'] },
+                { name: '酸奶水果碗（无糖酸奶 + 蓝莓 + 草莓）', calories: 280, tags: ['酸甜', '低热量', '饱腹'] },
+                { name: '香煎三文鱼 + 烤土豆 + 炒芦笋', calories: 400, tags: ['海鲜', '饱腹'] },
+                { name: '火锅（清汤）+ 蔬菜 + 瘦肉', calories: 400, tags: ['清淡', '肉类', '饱腹'] },
+                { name: '蔬菜汤 + 蒸南瓜 + 凉拌木耳', calories: 320, tags: ['清淡', '素食', '低热量'] },
+                { name: '番茄牛腩面 + 青菜', calories: 450, tags: ['中式', '重口味', '肉类'] },
+                { name: '鸡胸肉沙拉 + 全麦面包', calories: 360, tags: ['清淡', '肉类', '饱腹'] },
+                { name: '蒸饺 + 凉拌黄瓜 + 豆浆', calories: 380, tags: ['中式', '清淡'] }
+            ]
+        };
+
+        // 替换建议
+        const replacements = {
+            '蛋类': ['全麦面包', '燕麦粥', '豆浆', '水果'],
+            '肉类': ['豆腐', '鸡蛋', '鱼肉', '虾仁'],
+            '海鲜': ['鸡胸肉', '牛肉', '豆腐', '鸡蛋'],
+            '绿叶菜': ['胡萝卜', '番茄', '黄瓜', '南瓜'],
+            '根茎类': ['糙米饭', '全麦面包', '荞麦面'],
+            '豆制品': ['鸡胸肉', '鱼肉', '虾仁', '鸡蛋']
+        };
+
+        function showDay(day) {
+            const cards = document.querySelectorAll('.recipe-card');
+            cards.forEach(card => card.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.day-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(day).classList.add('active');
+
+            const dayButtons = {
+                'monday': 0, 'tuesday': 1, 'wednesday': 2, 'thursday': 3,
+                'friday': 4, 'saturday': 5, 'sunday': 6
+            };
+            buttons[dayButtons[day]].classList.add('active');
+        }
+
+        function openRefreshModal(day) {
+            currentDay = day;
+            selectedDislikes = [];
+            selectedTastes = [];
+            selectedCalorie = '';
+
+            // 重置选项
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('otherReason').value = '';
+
+            document.getElementById('refreshModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('refreshModal').classList.remove('active');
+        }
+
+        function toggleOption(btn, type) {
+            btn.classList.toggle('selected');
+            const value = btn.textContent;
+
+            if (type === 'dislike') {
+                if (selectedDislikes.includes(value)) {
+                    selectedDislikes = selectedDislikes.filter(v => v !== value);
+                } else {
+                    selectedDislikes.push(value);
+                }
+            } else if (type === 'taste') {
+                if (selectedTastes.includes(value)) {
+                    selectedTastes = selectedTastes.filter(v => v !== value);
+                } else {
+                    selectedTastes.push(value);
+                }
+            }
+        }
+
+        function selectSingle(btn, type) {
+            const siblings = btn.parentElement.querySelectorAll('.option-btn');
+            siblings.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            if (type === 'calorie') {
+                selectedCalorie = btn.textContent;
+            }
+        }
+
+        function filterRecipes(recipes) {
+            return recipes.filter(recipe => {
+                // 排除不喜欢的
+                for (let dislike of selectedDislikes) {
+                    if (recipe.tags.some(tag => tag.includes(dislike) || dislike.includes(tag))) {
+                        return false;
+                    }
+                }
+
+                // 口味匹配
+                if (selectedTastes.length > 0) {
+                    const hasTasteMatch = selectedTastes.some(taste =>
+                        recipe.tags.includes(taste)
+                    );
+                    if (!hasTasteMatch && selectedTastes.length > 0) {
+                        // 如果没有完全匹配，至少要符合其中一种
+                    }
+                }
+
+                return true;
+            });
+        }
+
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function generateNewRecipes() {
+            let filteredBreakfast = filterRecipes([...recipeDatabase.breakfast]);
+            let filteredLunch = filterRecipes([...recipeDatabase.lunch]);
+            let filteredDinner = filterRecipes([...recipeDatabase.dinner]);
+
+            // 如果过滤后没有结果，使用原始数据
+            if (filteredBreakfast.length === 0) filteredBreakfast = recipeDatabase.breakfast;
+            if (filteredLunch.length === 0) filteredLunch = recipeDatabase.lunch;
+            if (filteredDinner.length === 0) filteredDinner = recipeDatabase.dinner;
+
+            // 热量偏好
+            let calorieMultiplier = 1;
+            if (selectedCalorie === '低热量') calorieMultiplier = 0.8;
+            if (selectedCalorie === '饱腹优先') calorieMultiplier = 1.2;
+
+            const breakfast = getRandomItem(filteredBreakfast);
+            const lunch = getRandomItem(filteredLunch);
+            const dinner = getRandomItem(filteredDinner);
+
+            return { breakfast, lunch, dinner, calorieMultiplier };
+        }
+
+        function confirmRefresh() {
+            const { breakfast, lunch, dinner, calorieMultiplier } = generateNewRecipes();
+
+            const dayNames = {
+                'monday': '周一', 'tuesday': '周二', 'wednesday': '周三',
+                'thursday': '周四', 'friday': '周五', 'saturday': '周六', 'sunday': '周日'
+            };
+
+            const themes = ['', '低碳水日', '高蛋白日', '清肠日', '轻断食日', '碳水循环日', '欺骗日'];
+            const dayIndex = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].indexOf(currentDay);
+
+            const card = document.getElementById(currentDay);
+
+            // 构建提示信息
+            let adviceText = '';
+            if (selectedDislikes.length > 0) {
+                adviceText += `\n已避开: ${selectedDislikes.join('、')}`;
+            }
+            if (selectedTastes.length > 0) {
+                adviceText += `\n口味偏好: ${selectedTastes.join('、')}`;
+            }
+            if (selectedCalorie) {
+                adviceText += `\n热量偏好: ${selectedCalorie}`;
+            }
+
+            const otherReason = document.getElementById('otherReason').value;
+            if (otherReason) {
+                adviceText += `\n其他要求: ${otherReason}`;
+            }
+
+            // 计算总热量
+            const totalCal = Math.round(breakfast.calories * calorieMultiplier) +
+                           Math.round(lunch.calories * calorieMultiplier) +
+                           Math.round(dinner.calories * calorieMultiplier);
+
+            // 更新内容
+            card.innerHTML = `
+                <h2>
+                    <span>${dayNames[currentDay]} ${themes[dayIndex] || '推荐日'}</span>
+                    <button class="refresh-btn" onclick="openRefreshModal('${currentDay}')">🔄 换一换</button>
+                </h2>
+                <div class="total-calories" id="total-${currentDay}">
+                    <span>今日总热量:</span>
+                    <span class="number">${totalCal}</span>
+                    <span class="calorie-status">大卡</span>
+                </div>
+                <div class="meal">
+                    <div class="meal-title">早餐 <span class="calories">约${Math.round(breakfast.calories * calorieMultiplier)}大卡</span></div>
+                    <div class="meal-items">${breakfast.name}</div>
+                </div>
+                <div class="meal">
+                    <div class="meal-title">午餐 <span class="calories">约${Math.round(lunch.calories * calorieMultiplier)}大卡</span></div>
+                    <div class="meal-items">${lunch.name}</div>
+                </div>
+                <div class="meal">
+                    <div class="meal-title">晚餐 <span class="calories">约${Math.round(dinner.calories * calorieMultiplier)}大卡</span></div>
+                    <div class="meal-items">${dinner.name}</div>
+                </div>
+                <div class="tips">
+                    <h3>💡 调整建议</h3>
+                    <ul>
+                        <li>${adviceText ? adviceText : '已为您随机推荐新食谱'}</li>
+                        <li>如有食材不喜欢，可以继续点击刷新</li>
+                    </ul>
+                </div>
+            `;
+
+            closeModal();
+        }
+
+        // 点击遮罩层关闭
+        document.getElementById('refreshModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // ========== 身体数据功能 ==========
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            if (!height || !weight || !age) {
+                alert('请填写完整的身高、体重、年龄信息');
+                return;
+            }
+
+            // 计算BMI
+            const heightM = height / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+
+            // 判断BMI状态
+            let status = '';
+            if (bmi < 18.5) status = '偏瘦';
+            else if (bmi < 24) status = '体质正常';
+            else if (bmi < 28) status = '偏胖';
+            else status = '肥胖';
+
+            // 计算基础代谢率 ( Mifflin-St Jeor 公式)
+            let bmr = 0;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // 每日推荐热量
+            const dailyCal = Math.round(bmr * activity);
+
+            // 显示结果
+            const resultDiv = document.getElementById('bmiResult');
+            resultDiv.classList.add('show');
+            resultDiv.innerHTML = `
+                <div class="bmi-value">BMI: ${bmi}</div>
+                <div class="bmi-status">${status}</div>
+                <div class="recommend-cal">推荐每日热量: ${dailyCal} 大卡</div>
+            `;
+        }
+
+        // ========== 购物清单功能 ==========
+        const ingredients = {
+            '蛋白质类': ['鸡胸肉', '牛排', '三文鱼', '虾仁', '鸡蛋', '牛奶', '酸奶'],
+            '主食类': ['糙米饭', '全麦面包', '荞麦面', '紫薯', '红薯', '燕麦', '藜麦'],
+            '蔬菜类': ['西兰花', '黄瓜', '番茄', '生菜', '胡萝卜', '彩椒', '芦笋', '冬瓜', '南瓜', '木耳', '香菇', '青菜'],
+            '水果类': ['苹果', '香蕉', '蓝莓', '草莓', '猕猴桃', '西柚'],
+            '其他': ['坚果', '蜂蜜', '豆浆', '黑咖啡', '橄榄油']
+        };
+
+        function showShoppingList() {
+            // 强制显示购物清单区域
+            const shoppingListEl = document.getElementById('shoppingList');
+            if (!shoppingListEl) {
+                alert('购物清单元素未找到');
+                return;
+            }
+
+            const content = document.getElementById('shoppingContent');
+            if (!content) {
+                alert('购物内容元素未找到');
+                return;
+            }
+
+            let html = '';
+
+            for (const [category, items] of Object.entries(ingredients)) {
+                html += `
+                    <div class="shopping-category">
+                        <h4>${category}</h4>
+                        <div class="shopping-items">
+                            ${items.map(item => `<span class="shopping-item" onclick="this.classList.toggle('checked')">${item}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            content.innerHTML = html;
+            document.getElementById('shoppingList').classList.add('show');
+            document.getElementById('shoppingList').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ========== 导出功能 ==========
+        function exportToImage() {
+            // 使用html2canvas库（需要从CDN加载）
+            if (typeof html2canvas === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                script.onload = doExportImage;
+                document.head.appendChild(script);
+            } else {
+                doExportImage();
+            }
+        }
+
+        function doExportImage() {
+            const container = document.querySelector('.container');
+
+            // 隐藏不需要导出的元素
+            const bodyData = document.querySelector('.body-data');
+            const actionButtons = document.querySelector('.action-buttons');
+            const shoppingList = document.querySelector('.shopping-list');
+            const weekdays = document.querySelector('.weekdays');
+
+            bodyData.style.display = 'none';
+            actionButtons.style.display = 'none';
+            shoppingList.style.display = 'none';
+
+            html2canvas(container, {
+                backgroundColor: '#ffffff',
+                scale: 3,
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                // 恢复显示
+                bodyData.style.display = 'block';
+                actionButtons.style.display = 'flex';
+                weekdays.style.display = 'flex';
+                if (shoppingList.classList.contains('show')) {
+                    shoppingList.style.display = 'block';
+                }
+
+                // 下载图片
+                const link = document.createElement('a');
+                link.download = '减脂食谱.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                // 恢复显示
+                bodyData.style.display = 'block';
+                actionButtons.style.display = 'flex';
+                weekdays.style.display = 'flex';
+                console.error('导出失败:', err);
+                alert('导出失败，请重试');
+            });
+        }
+
+        function exportToPDF() {
+            // 使用浏览器打印功能
+            const printContent = document.querySelector('.container');
+
+            // 隐藏不需要打印的元素
+            const bodyData = document.querySelector('.body-data');
+            const actionButtons = document.querySelector('.action-buttons');
+
+            bodyData.style.display = 'none';
+            actionButtons.style.display = 'none';
+
+            // 调用打印
+            window.print();
+
+            // 恢复显示
+            setTimeout(() => {
+                bodyData.style.display = 'block';
+                actionButtons.style.display = 'flex';
+            }, 1000);
+        }
+
+        // 页面加载时自动计算BMI
+        window.onload = function() {
+            calculateBMI();
+
+            // 绑定购物清单按钮事件
+            document.getElementById('shoppingBtn').addEventListener('click', function() {
+                showShoppingList();
+            });
+
+            // 绑定导出图片按钮
+            document.getElementById('exportImgBtn').addEventListener('click', function() {
+                exportToImage();
+            });
+
+            // 绑定导出PDF按钮
+            document.getElementById('exportPdfBtn').addEventListener('click', function() {
+                exportToPDF();
+            });
+        };
+
+        // 打印样式
+        const printStyle = document.createElement('style');
+        printStyle.innerHTML = `
+            @media print {
+                body { background: white; }
+                .weekdays, .refresh-btn, .action-buttons, .body-data, .water-tip { display: none !important; }
+                .recipe-card { display: block !important; page-break-inside: avoid; margin-bottom: 20px; }
+                .container { max-width: 100%; }
+            }
+        `;
+        document.head.appendChild(printStyle);
+    </script>
+</body>
+</html>
