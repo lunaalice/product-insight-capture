@@ -1,19 +1,23 @@
 // panel/panel.js
 var allRecords = [];
 var activeFilter = 'all';
+var selectedForAnalysis = {};  // id -> true
 
 document.addEventListener('DOMContentLoaded', async function() {
   await loadRecords();
   await renderTabs();
+  renderNewRecordTags();
   renderRecords();
   bindEvents();
 });
 
 function bindEvents() {
-  document.getElementById('analyzeBtn').addEventListener('click', runAnalysis);
+  document.getElementById('analyzeSelectedBtn').addEventListener('click', function() { runAnalysis(true); });
+  document.getElementById('analyzeAllBtn').addEventListener('click', function() { runAnalysis(false); });
   document.getElementById('exportBtn').addEventListener('click', exportMarkdown);
   document.getElementById('deleteCompletedBtn').addEventListener('click', deleteCompleted);
   document.getElementById('addTagBtn').addEventListener('click', addCustomTag);
+  document.getElementById('addRecordBtn').addEventListener('click', addNewRecord);
 }
 
 async function loadRecords() {
@@ -25,6 +29,69 @@ async function loadRecords() {
   }
 }
 
+// === New Record Bar ===
+var newRecordSelectedTags = [];
+
+async function renderNewRecordTags() {
+  var container = document.getElementById('newRecordTags');
+  var tags = ['需求', 'Bug', '灵感', '竞品', '反馈', '待办'];
+  try {
+    var response = await chrome.runtime.sendMessage({ type: 'getTags' });
+    if (response && response.length) tags = response;
+  } catch (e) { /* use fallback */ }
+
+  container.innerHTML = '';
+  newRecordSelectedTags = [];
+
+  // Default to current filter tag if not 'all'
+  if (activeFilter !== 'all') {
+    newRecordSelectedTags.push(activeFilter);
+  }
+
+  tags.forEach(function(tag) {
+    var chip = document.createElement('span');
+    chip.className = 'tag-chip' + (newRecordSelectedTags.indexOf(tag) !== -1 ? ' selected' : '');
+    chip.textContent = tag;
+    chip.addEventListener('click', function() {
+      var idx = newRecordSelectedTags.indexOf(tag);
+      if (idx !== -1) {
+        newRecordSelectedTags.splice(idx, 1);
+        chip.classList.remove('selected');
+      } else {
+        newRecordSelectedTags.push(tag);
+        chip.classList.add('selected');
+      }
+    });
+    container.appendChild(chip);
+  });
+}
+
+async function addNewRecord() {
+  var input = document.getElementById('newRecordInput');
+  var content = input.value.trim();
+  if (!content) return;
+
+  var record = {
+    content: content,
+    sourceUrl: '',
+    sourceTitle: '',
+    tags: newRecordSelectedTags.slice()
+  };
+
+  try {
+    await chrome.runtime.sendMessage({ type: 'saveRecord', record: record });
+    input.value = '';
+    newRecordSelectedTags = [];
+    await loadRecords();
+    await renderTabs();
+    renderNewRecordTags();
+    renderRecords();
+  } catch (e) {
+    alert('保存失败: ' + e.message);
+  }
+}
+
+// === Tabs ===
 async function renderTabs() {
   var tabsEl = document.getElementById('tabs');
   var tags = ['需求', 'Bug', '灵感', '竞品', '反馈', '待办'];
@@ -38,7 +105,7 @@ async function renderTabs() {
   var allTab = document.createElement('span');
   allTab.className = 'tab' + (activeFilter === 'all' ? ' active' : '');
   allTab.textContent = '全部(' + allRecords.length + ')';
-  allTab.addEventListener('click', function() { activeFilter = 'all'; renderTabs(); renderRecords(); });
+  allTab.addEventListener('click', function() { activeFilter = 'all'; renderTabs(); renderNewRecordTags(); renderRecords(); });
   tabsEl.appendChild(allTab);
 
   tags.forEach(function(tag) {
@@ -46,11 +113,12 @@ async function renderTabs() {
     var tab = document.createElement('span');
     tab.className = 'tab' + (activeFilter === tag ? ' active' : '');
     tab.textContent = tag + '(' + count + ')';
-    tab.addEventListener('click', function() { activeFilter = tag; renderTabs(); renderRecords(); });
+    tab.addEventListener('click', function() { activeFilter = tag; renderTabs(); renderNewRecordTags(); renderRecords(); });
     tabsEl.appendChild(tab);
   });
 }
 
+// === Records ===
 function renderRecords() {
   var listEl = document.getElementById('recordList');
   var records = allRecords.slice();
@@ -79,9 +147,10 @@ function renderRecords() {
     var sourceLink = record.sourceUrl
       ? '<a href="' + escapeHtml(record.sourceUrl) + '" target="_blank" title="' + escapeHtml(record.sourceTitle || '') + '">来源</a>'
       : '';
+    var isSelected = selectedForAnalysis[record.id];
 
     item.innerHTML =
-      '<input type="checkbox" class="record-checkbox" ' + (record.completed ? 'checked' : '') + ' />' +
+      '<input type="checkbox" class="record-select" ' + (isSelected ? 'checked' : '') + ' title="选择用于AI分析" />' +
       '<div class="record-body">' +
         '<div class="record-content">' + escapeHtml(record.content) + '</div>' +
         '<div class="record-meta">' +
@@ -91,26 +160,43 @@ function renderRecords() {
         '</div>' +
       '</div>' +
       '<div class="record-actions">' +
+        '<button class="record-toggle" title="' + (record.completed ? '标记未完成' : '标记完成') + '">' +
+          (record.completed ? '↩' : '✓') +
+        '</button>' +
         '<button class="record-delete" title="删除">&times;</button>' +
       '</div>';
 
-    var checkbox = item.querySelector('.record-checkbox');
-    checkbox.addEventListener('change', async function() {
+    // Analysis selection checkbox
+    var selectCb = item.querySelector('.record-select');
+    selectCb.addEventListener('change', function() {
+      if (selectCb.checked) {
+        selectedForAnalysis[record.id] = true;
+      } else {
+        delete selectedForAnalysis[record.id];
+      }
+    });
+
+    // Toggle complete
+    var toggleBtn = item.querySelector('.record-toggle');
+    toggleBtn.addEventListener('click', async function() {
+      var newCompleted = !record.completed;
       await chrome.runtime.sendMessage({
         type: 'updateRecord',
         id: record.id,
-        updates: { completed: checkbox.checked }
+        updates: { completed: newCompleted }
       });
-      record.completed = checkbox.checked;
-      record.completedAt = checkbox.checked ? Date.now() : null;
-      item.className = 'record-item' + (record.completed ? ' completed' : '');
+      record.completed = newCompleted;
+      record.completedAt = newCompleted ? Date.now() : null;
       renderTabs();
+      renderRecords();
     });
 
+    // Delete
     var deleteBtn = item.querySelector('.record-delete');
     deleteBtn.addEventListener('click', async function() {
       await chrome.runtime.sendMessage({ type: 'deleteRecord', id: record.id });
       allRecords = allRecords.filter(function(r) { return r.id !== record.id; });
+      delete selectedForAnalysis[record.id];
       renderTabs();
       renderRecords();
     });
@@ -119,12 +205,25 @@ function renderRecords() {
   });
 }
 
-async function runAnalysis() {
+// === AI Analysis ===
+async function runAnalysis(selectedOnly) {
   var resultEl = document.getElementById('analysisResult');
   resultEl.innerHTML = '<div class="analysis-loading">AI 分析中，请稍候...</div>';
 
+  var selectedIds = [];
+  if (selectedOnly) {
+    selectedIds = Object.keys(selectedForAnalysis);
+    if (selectedIds.length === 0) {
+      resultEl.innerHTML = '<div class="analysis-placeholder">请先勾选要分析的记录</div>';
+      return;
+    }
+  }
+
   try {
-    var response = await chrome.runtime.sendMessage({ type: 'analyzeInsights' });
+    var response = await chrome.runtime.sendMessage({
+      type: 'analyzeInsights',
+      selectedIds: selectedIds
+    });
     if (response.error) {
       resultEl.innerHTML = '<div class="analysis-placeholder">' + escapeHtml(response.error) + '</div>';
     } else {
@@ -148,6 +247,7 @@ function formatAnalysis(text) {
   return html;
 }
 
+// === Export ===
 function exportMarkdown() {
   var grouped = {};
   allRecords.forEach(function(r) {
@@ -191,9 +291,16 @@ function exportMarkdown() {
   URL.revokeObjectURL(url);
 }
 
+// === Actions ===
 async function deleteCompleted() {
   await chrome.runtime.sendMessage({ type: 'deleteCompleted' });
   allRecords = allRecords.filter(function(r) { return !r.completed; });
+  // Clear selection for deleted
+  Object.keys(selectedForAnalysis).forEach(function(id) {
+    if (!allRecords.find(function(r) { return r.id === id; })) {
+      delete selectedForAnalysis[id];
+    }
+  });
   renderTabs();
   renderRecords();
 }
@@ -204,6 +311,7 @@ async function addCustomTag() {
   try {
     await chrome.runtime.sendMessage({ type: 'addTag', tag: tag.trim() });
     await renderTabs();
+    renderNewRecordTags();
   } catch (e) {
     alert('添加标签失败');
   }

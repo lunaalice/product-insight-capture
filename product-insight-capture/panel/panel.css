@@ -84,6 +84,59 @@ body {
 
 .record-list { flex: 1; overflow-y: auto; padding: 8px 0; }
 
+.new-record-bar {
+  padding: 10px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fafafa;
+}
+
+.new-record-input {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: none;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.new-record-input:focus { border-color: #4a90d9; }
+
+.new-record-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.new-record-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.new-record-tags .tag-chip {
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  color: #555;
+  user-select: none;
+}
+
+.new-record-tags .tag-chip:hover { background: #f0f0f0; }
+
+.new-record-tags .tag-chip.selected {
+  background: #4a90d9;
+  color: #fff;
+  border-color: #4a90d9;
+}
+
 .record-item {
   display: flex;
   align-items: flex-start;

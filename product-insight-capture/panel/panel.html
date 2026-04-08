@@ -10,7 +10,8 @@
     <header class="header">
       <h1>产品洞察</h1>
       <div class="header-actions">
-        <button id="analyzeBtn" class="btn btn-primary">AI 分析</button>
+        <button id="analyzeSelectedBtn" class="btn btn-primary">AI 分析选中项</button>
+        <button id="analyzeAllBtn" class="btn">AI 分析全部</button>
         <button id="exportBtn" class="btn">导出MD</button>
       </div>
     </header>
@@ -19,6 +20,13 @@
 
     <div class="main">
       <div class="list-panel">
+        <div class="new-record-bar">
+          <textarea id="newRecordInput" class="new-record-input" placeholder="输入新的洞察或待办..." rows="2"></textarea>
+          <div class="new-record-actions">
+            <div id="newRecordTags" class="new-record-tags"></div>
+            <button id="addRecordBtn" class="btn btn-primary btn-small">添加</button>
+          </div>
+        </div>
         <div id="recordList" class="record-list"></div>
         <div class="list-footer">
           <button id="deleteCompletedBtn" class="btn btn-small">删除已完成</button>
@@ -27,7 +35,7 @@
       </div>
       <div class="analysis-panel">
         <div id="analysisResult" class="analysis-result">
-          <p class="analysis-placeholder">点击「AI 分析」查看分析结果</p>
+          <p class="analysis-placeholder">勾选记录后点击「AI 分析选中项」，或直接点击「AI 分析全部」</p>
         </div>
       </div>
     </div>
