@@ -1,1 +1,38 @@
-<!-- placeholder -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>产品洞察</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>产品洞察</h1>
+      <div class="header-actions">
+        <button id="analyzeBtn" class="btn btn-primary">AI 分析</button>
+        <button id="exportBtn" class="btn">导出MD</button>
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="main">
+      <div class="list-panel">
+        <div id="recordList" class="record-list"></div>
+        <div class="list-footer">
+          <button id="deleteCompletedBtn" class="btn btn-small">删除已完成</button>
+          <button id="addTagBtn" class="btn btn-small">+ 新建标签</button>
+        </div>
+      </div>
+      <div class="analysis-panel">
+        <div id="analysisResult" class="analysis-result">
+          <p class="analysis-placeholder">点击「AI 分析」查看分析结果</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>
