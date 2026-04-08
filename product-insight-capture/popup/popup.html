@@ -9,6 +9,38 @@
     <h2>产品洞察收集器</h2>
     <button id="openPanelBtn" class="open-btn">打开管理面板</button>
     <p class="hint">快捷键 Alt+N 快速记录</p>
+
+    <div class="divider"></div>
+    <h3>AI 设置</h3>
+
+    <div class="field">
+      <label>翻译厂商</label>
+      <select id="provider">
+        <option value="deepseek">DeepSeek</option>
+        <option value="qwen">通义千问</option>
+        <option value="kimi">Kimi</option>
+        <option value="mimo">Mimo</option>
+        <option value="ernie">文心一言</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="输入 API Key" />
+    </div>
+
+    <div class="field">
+      <label>模型（留空用默认）</label>
+      <input type="text" id="model" placeholder="如 deepseek-chat" />
+    </div>
+
+    <div class="field">
+      <label>Base URL（留空用默认）</label>
+      <input type="text" id="baseUrl" placeholder="如 https://api.deepseek.com" />
+    </div>
+
+    <button id="saveBtn" class="save-btn">保存设置</button>
+    <div id="status" class="status"></div>
   </div>
   <script src="popup.js"></script>
 </body>

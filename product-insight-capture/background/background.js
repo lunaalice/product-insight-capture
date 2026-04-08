@@ -63,7 +63,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (message.type === 'analyzeInsights') {
-    analyzeInsights().then(sendResponse).catch(err => sendResponse({ error: err.message }));
+    analyzeInsights(message.selectedIds).then(sendResponse).catch(err => sendResponse({ error: err.message }));
     return true;
   }
   if (message.type === 'openPanel') {
@@ -154,15 +154,22 @@ const PROVIDER_CONFIGS = {
   mimo: { baseUrl: 'https://api.mimo.com/v1', defaultModel: 'mimo' }
 };
 
-async function analyzeInsights() {
+async function analyzeInsights(selectedIds) {
   const records = await getRecords();
-  const activeRecords = records.filter(r => !r.completed);
 
-  if (activeRecords.length < 2) {
-    return { result: '记录太少（少于 2 条），请先积累更多洞察再进行分析。' };
+  // If selectedIds provided, analyze only those; otherwise all active
+  var targetRecords;
+  if (selectedIds && selectedIds.length > 0) {
+    targetRecords = records.filter(r => selectedIds.indexOf(r.id) !== -1);
+  } else {
+    targetRecords = records.filter(r => !r.completed);
   }
 
-  const recordsText = activeRecords.map(r => {
+  if (targetRecords.length < 1) {
+    return { result: '没有可分析的记录，请先选择至少 1 条记录。' };
+  }
+
+  const recordsText = targetRecords.map(r => {
     const tags = (r.tags || []).join(', ');
     const source = r.sourceUrl ? ' | 来源: ' + r.sourceUrl : '';
     const date = new Date(r.createdAt).toLocaleDateString('zh-CN');
@@ -171,21 +178,22 @@ async function analyzeInsights() {
 
   const prompt = ANALYSIS_PROMPT.replace('%s', recordsText);
 
-  const storage = await chrome.storage.local.get(['activeProvider']);
-  const providerKey = storage.activeProvider || 'deepseek';
+  // Read from insight-specific config (decoupled from translation plugin)
+  const storage = await chrome.storage.local.get(['insight_activeProvider']);
+  const providerKey = storage.insight_activeProvider || 'deepseek';
 
   const config = await chrome.storage.local.get([
-    providerKey + '_apiKey', providerKey + '_model', providerKey + '_baseUrl'
+    'insight_' + providerKey + '_apiKey', 'insight_' + providerKey + '_model', 'insight_' + providerKey + '_baseUrl'
   ]);
 
-  const apiKey = config[providerKey + '_apiKey'];
+  const apiKey = config['insight_' + providerKey + '_apiKey'];
   if (!apiKey) {
-    return { error: '请先在翻译插件中配置 API Key' };
+    return { error: '请先在插件弹窗中配置 API Key' };
   }
 
   const pc = PROVIDER_CONFIGS[providerKey] || PROVIDER_CONFIGS.deepseek;
-  const baseUrl = config[providerKey + '_baseUrl'] || pc.baseUrl;
-  const model = config[providerKey + '_model'] || pc.defaultModel;
+  const baseUrl = config['insight_' + providerKey + '_baseUrl'] || pc.baseUrl;
+  const model = config['insight_' + providerKey + '_model'] || pc.defaultModel;
 
   const response = await fetch(baseUrl + '/chat/completions', {
     method: 'POST',
