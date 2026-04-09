@@ -1,79 +1,167 @@
-body {
-  width: 300px;
-  margin: 0;
-  padding: 16px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 14px;
-  color: #333;
+:root {
+  --bg: #FAF9F7;
+  --surface: #FFFFFF;
+  --surface-hover: #F5F4F2;
+  --border: #E8E6E1;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6560;
+  --text-tertiary: #A09A90;
+  --accent: #E8A838;
+  --accent-hover: #D4952E;
+  --accent-soft: #FEF7E8;
+  --success: #5CA87A;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --font-body: 'Noto Sans SC', 'DM Sans', -apple-system, sans-serif;
+  --font-display: 'DM Sans', 'Noto Sans SC', sans-serif;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-h2 { font-size: 16px; margin-bottom: 12px; }
-h3 { font-size: 13px; margin-bottom: 8px; color: #666; }
+body {
+  width: 320px;
+  margin: 0;
+  padding: 20px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.brand h2 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
 
 .open-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  padding: 10px;
-  background: #4a90d9;
+  padding: 11px;
+  background: var(--text-primary);
   color: #fff;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
   font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
+  transition: all var(--transition);
 }
 
-.open-btn:hover { background: #357abd; }
+.open-btn:hover {
+  background: #333;
+}
 
 .hint {
   margin-top: 10px;
-  font-size: 12px;
-  color: #999;
+  font-size: 11px;
+  color: var(--text-tertiary);
   text-align: center;
 }
 
+.hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-secondary);
+}
+
 .divider {
-  border-top: 1px solid #eee;
-  margin: 12px 0;
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
 }
 
 .field {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .field label {
   display: block;
   font-size: 11px;
-  color: #888;
-  margin-bottom: 2px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
 }
 
 .field select,
 .field input {
   width: 100%;
-  padding: 5px 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
   font-size: 13px;
+  color: var(--text-primary);
+  background: var(--surface);
+  outline: none;
+  transition: all var(--transition);
   box-sizing: border-box;
 }
 
-.save-btn {
-  width: 100%;
-  padding: 7px;
-  background: #4caf50;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-  margin-top: 4px;
+.field select:focus,
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(232,168,56,0.1);
 }
 
-.save-btn:hover { background: #43a047; }
+.field input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.save-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 9px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: all var(--transition);
+}
+
+.save-btn:hover {
+  background: var(--accent-hover);
+}
 
 .status {
-  margin-top: 6px;
+  margin-top: 8px;
   text-align: center;
   font-size: 12px;
-  color: #4caf50;
-  min-height: 16px;
+  color: var(--success);
+  min-height: 18px;
+  font-weight: 500;
 }

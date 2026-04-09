@@ -133,7 +133,7 @@ function renderRecords() {
   });
 
   if (records.length === 0) {
-    listEl.innerHTML = '<div class="empty-state">暂无记录</div>';
+    listEl.innerHTML = '<div class="empty-state"><span>暂无记录</span></div>';
     return;
   }
 

@@ -3,18 +3,31 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="popup.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="container">
-    <h2>产品洞察收集器</h2>
-    <button id="openPanelBtn" class="open-btn">打开管理面板</button>
-    <p class="hint">快捷键 Alt+N 快速记录</p>
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <rect x="2" y="2" width="24" height="24" rx="6" fill="#1a1a1a"/>
+        <path d="M8 14.5L12 18.5L20 10.5" stroke="#E8A838" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h2>产品洞察收集器</h2>
+    </div>
+
+    <button id="openPanelBtn" class="open-btn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3h5v10H2zM9 3h5v10H9z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      打开管理面板
+    </button>
+    <p class="hint">快捷键 <kbd>Alt</kbd> + <kbd>N</kbd> 快速记录</p>
 
     <div class="divider"></div>
-    <h3>AI 设置</h3>
+    <h3 class="section-title">AI 分析设置</h3>
 
     <div class="field">
-      <label>翻译厂商</label>
+      <label>模型厂商</label>
       <select id="provider">
         <option value="deepseek">DeepSeek</option>
         <option value="qwen">通义千问</option>
@@ -26,17 +39,17 @@
 
     <div class="field">
       <label>API Key</label>
-      <input type="password" id="apiKey" placeholder="输入 API Key" />
+      <input type="password" id="apiKey" placeholder="sk-xxxxxxxx" />
     </div>
 
     <div class="field">
-      <label>模型（留空用默认）</label>
-      <input type="text" id="model" placeholder="如 deepseek-chat" />
+      <label>模型</label>
+      <input type="text" id="model" placeholder="留空使用默认模型" />
     </div>
 
     <div class="field">
-      <label>Base URL（留空用默认）</label>
-      <input type="text" id="baseUrl" placeholder="如 https://api.deepseek.com" />
+      <label>Base URL</label>
+      <input type="text" id="baseUrl" placeholder="留空使用默认地址" />
     </div>
 
     <button id="saveBtn" class="save-btn">保存设置</button>
