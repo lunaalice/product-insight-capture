@@ -2,6 +2,7 @@
 var allRecords = [];
 var activeFilter = 'all';
 var selectedForAnalysis = {};  // id -> true
+var openTagPopover = null;     // currently open tag popover record id
 
 document.addEventListener('DOMContentLoaded', async function() {
   await loadRecords();
@@ -18,6 +19,13 @@ function bindEvents() {
   document.getElementById('deleteCompletedBtn').addEventListener('click', deleteCompleted);
   document.getElementById('addTagBtn').addEventListener('click', addCustomTag);
   document.getElementById('addRecordBtn').addEventListener('click', addNewRecord);
+
+  // Close popover on outside click
+  document.addEventListener('click', function(e) {
+    if (openTagPopover && !e.target.closest('.tag-popover') && !e.target.closest('.tag-edit-btn')) {
+      closeTagPopover();
+    }
+  });
 }
 
 async function loadRecords() {
@@ -143,18 +151,26 @@ function renderRecords() {
     item.className = 'record-item' + (record.completed ? ' completed' : '');
 
     var date = new Date(record.createdAt).toLocaleDateString('zh-CN');
-    var tags = (record.tags || []).join(' · ');
+    var recordTags = record.tags || [];
     var sourceLink = record.sourceUrl
       ? '<a href="' + escapeHtml(record.sourceUrl) + '" target="_blank" title="' + escapeHtml(record.sourceTitle || '') + '">来源</a>'
       : '';
     var isSelected = selectedForAnalysis[record.id];
+
+    // Build tag display: existing tags + edit button
+    var tagsHtml = '<span class="record-tags-inline">';
+    recordTags.forEach(function(t) {
+      tagsHtml += '<span class="tag-label">' + escapeHtml(t) + '</span>';
+    });
+    tagsHtml += '<span class="tag-label tag-edit-btn" data-record-id="' + record.id + '" title="编辑标签">+</span>';
+    tagsHtml += '</span>';
 
     item.innerHTML =
       '<input type="checkbox" class="record-select" ' + (isSelected ? 'checked' : '') + ' title="选择用于AI分析" />' +
       '<div class="record-body">' +
         '<div class="record-content">' + escapeHtml(record.content) + '</div>' +
         '<div class="record-meta">' +
-          (tags ? '<span>' + escapeHtml(tags) + '</span>' : '') +
+          tagsHtml +
           '<span>' + date + '</span>' +
           sourceLink +
         '</div>' +
@@ -174,6 +190,13 @@ function renderRecords() {
       } else {
         delete selectedForAnalysis[record.id];
       }
+    });
+
+    // Tag edit button
+    var editBtn = item.querySelector('.tag-edit-btn');
+    editBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openTagEditor(record, editBtn);
     });
 
     // Toggle complete
@@ -205,6 +228,81 @@ function renderRecords() {
   });
 }
 
+// === Tag Popover Editor ===
+function closeTagPopover() {
+  if (openTagPopover) {
+    openTagPopover.remove();
+    openTagPopover = null;
+  }
+}
+
+async function openTagEditor(record, anchorEl) {
+  closeTagPopover();
+
+  var tags = ['需求', 'Bug', '灵感', '竞品', '反馈', '待办'];
+  try {
+    var response = await chrome.runtime.sendMessage({ type: 'getTags' });
+    if (response && response.length) tags = response;
+  } catch (e) { /* use fallback */ }
+
+  var currentTags = (record.tags || []).slice();
+
+  var popover = document.createElement('div');
+  popover.className = 'tag-popover';
+  popover.innerHTML = '<div class="tag-popover-title">标签分类</div><div class="tag-popover-chips"></div>';
+
+  var chipsContainer = popover.querySelector('.tag-popover-chips');
+
+  tags.forEach(function(tag) {
+    var chip = document.createElement('span');
+    chip.className = 'tag-chip' + (currentTags.indexOf(tag) !== -1 ? ' selected' : '');
+    chip.textContent = tag;
+    chip.addEventListener('click', async function() {
+      var idx = currentTags.indexOf(tag);
+      if (idx !== -1) {
+        currentTags.splice(idx, 1);
+        chip.classList.remove('selected');
+      } else {
+        currentTags.push(tag);
+        chip.classList.add('selected');
+      }
+      // Save immediately
+      await chrome.runtime.sendMessage({
+        type: 'updateRecord',
+        id: record.id,
+        updates: { tags: currentTags.slice() }
+      });
+      record.tags = currentTags.slice();
+      renderTabs();
+      // Update inline tag display without full re-render
+      var tagsInline = anchorEl.parentElement;
+      var tagLabels = tagsInline.querySelectorAll('.tag-label:not(.tag-edit-btn)');
+      tagLabels.forEach(function(el) { el.remove(); });
+      var editBtn = tagsInline.querySelector('.tag-edit-btn');
+      currentTags.forEach(function(t) {
+        var label = document.createElement('span');
+        label.className = 'tag-label';
+        label.textContent = t;
+        tagsInline.insertBefore(label, editBtn);
+      });
+      // If no tags, show hint
+      if (currentTags.length === 0) {
+        editBtn.textContent = '分类';
+      } else {
+        editBtn.textContent = '+';
+      }
+    });
+    chipsContainer.appendChild(chip);
+  });
+
+  // Position popover
+  var rect = anchorEl.getBoundingClientRect();
+  popover.style.top = (rect.bottom + window.scrollY + 4) + 'px';
+  popover.style.left = Math.max(8, rect.left + window.scrollX - 60) + 'px';
+  document.body.appendChild(popover);
+  openTagPopover = popover;
+}
+
 // === AI Analysis ===
 async function runAnalysis(selectedOnly) {
   var resultEl = document.getElementById('analysisResult');
@@ -214,7 +312,7 @@ async function runAnalysis(selectedOnly) {
   if (selectedOnly) {
     selectedIds = Object.keys(selectedForAnalysis);
     if (selectedIds.length === 0) {
-      resultEl.innerHTML = '<div class="analysis-placeholder">请先勾选要分析的记录</div>';
+      resultEl.innerHTML = '<div class="analysis-placeholder"><p>请先勾选要分析的记录</p></div>';
       return;
     }
   }
@@ -225,12 +323,12 @@ async function runAnalysis(selectedOnly) {
       selectedIds: selectedIds
     });
     if (response.error) {
-      resultEl.innerHTML = '<div class="analysis-placeholder">' + escapeHtml(response.error) + '</div>';
+      resultEl.innerHTML = '<div class="analysis-placeholder"><p>' + escapeHtml(response.error) + '</p></div>';
     } else {
       resultEl.innerHTML = formatAnalysis(response.result);
     }
   } catch (e) {
-    resultEl.innerHTML = '<div class="analysis-placeholder">分析失败: ' + escapeHtml(e.message) + '</div>';
+    resultEl.innerHTML = '<div class="analysis-placeholder"><p>分析失败: ' + escapeHtml(e.message) + '</p></div>';
   }
 }
 
